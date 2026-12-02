@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار الرياضيات الفترة الثانية الترم الأول — الصف الرابع الابتدائي</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    .container { max-width: 880px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    header { border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 20px; }
+    .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #fff; }
+    .q-num { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; background: #0f766e; color: #fff; font-weight: bold; border-radius: 8px; margin-left: 10px; }
+    .sticky-bar { position: sticky; top: 0; z-index: 10; background: #fef3c7; border: 1px solid #f59e0b; padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    button { background: #0f766e; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: #475569; }
+    input { padding: 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 15px; }
+    .error { color: #b91c1c; font-weight: bold; margin-top: 8px; }
+    .success { color: #0f766e; font-weight: bold; margin-top: 8px; }
+    .review-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-top: 10px; background: #f8fafc; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h2 id="schoolTitle"></h2>
+      <h3 id="examTitle"></h3>
+      <p id="examMeta"></p>
+    </header>
+
+    <section id="loginSection">
+      <label for="studentNameInput">اسم الطالب <span style="color:#b91c1c">*</span></label>
+      <input id="studentNameInput" type="text" placeholder="اكتب اسم الطالب الثلاثي هنا" style="width:100%; margin:8px 0 12px;" />
+      <button id="startExamBtn" type="button">بدء الاختبار (محاولة واحدة)</button>
+      <div id="loginError" class="error"></div>
+    </section>
+
+    <section id="examSection" class="hidden">
+      <div class="sticky-bar">
+        <span>الطالب: <strong id="activeStudentLabel"></strong></span>
+        <span>المجاب: <strong id="answeredCountLabel">0 / 0</strong></span>
+        <span>الوقت المتبقي: <strong id="timerLabel">60:00</strong></span>
+      </div>
+      <div id="questionsContainer"></div>
+      <div id="examError" class="error"></div>
+      <button id="submitExamBtn" type="button" style="margin-top:12px;">تسليم الاختبار وإظهار النتيجة</button>
+    </section>
+
+    <section id="resultSection" class="hidden">
+      <h3>نتيجة الاختبار</h3>
+      <p id="resultSummary"></p>
+      <div id="waAutoStatus" class="success"></div>
+      <img id="resultImagePreview" alt="صورة النتيجة" style="max-width:100%; border:1px solid #cbd5e1; border-radius:8px; margin:12px 0;" />
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+        <button id="sendWhatsappBtn" type="button">إرسال مرة أخرى عبر الواتساب</button>
+        <button id="backToHomeBtn" type="button" class="secondary">العودة للبداية</button>
+      </div>
+      <h4>مراجعة الإجابات والحل:</h4>
+      <div id="answersReviewContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    const CONFIG = {
+      examId: "dar-alsafwa-g4-math-p2-t1",
+      schoolName: "دار الصفوة الأهلية",
+      gradeName: "الصف الرابع الابتدائي",
+      teacherName: "إبراهيم الفيومى",
+      examTitle: "اختبار الرياضيات الفترة الثانية الترم الأول",
+      durationMinutes: 60,
+      whatsappPhone: "966590758867",
+      questions: [
+        { id: "q1_1", section: "السؤال الأول - اختر", num: "1", type: "mcq", text: "من طرق تمثيل البيانات", options: ["التمثيل بالخطوط", "التمثيل بالقطاعات الدائرية", "التمثيل بالنقاط", "كل ما سبق"], correctIndex: 3, points: 1, explanation: "الخطوط والقطاعات الدائرية والنقاط جميعها من طرق تمثيل البيانات." },
+        { id: "q1_2", section: "السؤال الأول - اختر", num: "2", type: "mcq", text: "ما العدد الذي يزيد بمقدار 10000 على العدد 82753", options: ["82853", "83753", "92735", "92753"], correctIndex: 3, points: 1, explanation: "82753 + 10000 = 92753 (نضيف 1 إلى خانة عشرات الألوف)." },
+        { id: "q1_3", section: "السؤال الأول - اختر", num: "3", type: "mcq", text: "الرمز الذي يجب وضعه في: 12935374 ( ... ) 12953748", options: ["<", ">", "=", "+"], correctIndex: 1, points: 1, explanation: "العدد 12953748 أكبر من 12935374 لأن رقم عشرات الألوف 5 أكبر من 3." },
+        { id: "q1_4", section: "السؤال الأول - اختر", num: "4", type: "mcq", text: "احتمال البقرة تطير ؟", options: ["مستحيل", "مؤكد", "أقل احتمالاً", "أكثر احتمالاً"], correctIndex: 0, points: 1, explanation: "طيران البقرة حدث لا يمكن وقوعه أبداً، لذا احتماله مستحيل." },
+        { id: "q1_5", section: "السؤال الأول - اختر", num: "5", type: "mcq", text: "20 + 25 = 25 + 20 تمثل خاصية", options: ["العنصر المحايد", "التجميع", "الإبدال", "الطرح من الصفر"], correctIndex: 2, points: 1, explanation: "تبديل ترتيب العددين في الجمع لا يغير الناتج، وهي خاصية الإبدال." },
+        { id: "q2_1", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "1", type: "tf", text: "4 + 8 + 9 = 21 تسمى عبارة عددية", correctBool: false, points: 1, explanation: "وجود إشارة (=) يجعلها جملة عددية وليست عبارة عددية." },
+        { id: "q2_2", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "2", type: "tf", text: "نجد قيمة المخرجة باستعمال عكس قاعدة الدالة", correctBool: false, points: 1, explanation: "نجد قيمة المخرجة بتطبيق قاعدة الدالة مباشرة على المدخلة." },
+        { id: "q2_3", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "3", type: "tf", text: "عندما نطرح نبدأ بخانة العشرات", correctBool: false, points: 1, explanation: "عند الطرح نبدأ دائماً بخانة الآحاد." },
+        { id: "q2_4", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "4", type: "tf", text: "الأعداد التي تضرب بعضها في بعض لنجد ناتج الضرب تسمى قواسم", correctBool: true, points: 1, explanation: "الأعداد التي تُضرب معاً لإيجاد ناتج ضرب تُسمى قواسم (أو عوامل)." },
+        { id: "q2_5", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "5", type: "tf", text: "يسمى حاصل ضرب عدد في عدد آخر مضاعف للعدد", correctBool: true, points: 1, explanation: "ناتج ضرب عدد في أي عدد كلي هو مضاعف لذلك العدد." },
+        { id: "q2_6", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "6", type: "tf", text: "7 × 100 = 700", correctBool: true, points: 1, explanation: "7 × 100 = 700 صحيحة." },
+        { id: "q2_7", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "7", type: "tf", text: "عدد الطرق التي يستعملها أحمد في ترتيب ملفات حمراء - خضراء - زرقاء 6 طرق", correctBool: true, points: 1, explanation: "عدد التراتيب الممكنة لـ 3 ألوان مختلفة هو 3 × 2 × 1 = 6 طرق." },
+        { id: "q2_8", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "8", type: "tf", text: "تقدير ناتج ضرب 57 × 4 هو 2400", correctBool: false, points: 1, explanation: "بتقريب 57 إلى 60 يكون التقدير 60 × 4 = 240 وليس 2400." },
+        { id: "q2_9", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "9", type: "tf", text: "13 × 4 = 52", correctBool: true, points: 1, explanation: "(10 × 4) + (3 × 4) = 40 + 12 = 52." },
+        { id: "q2_10", section: "السؤال الثاني - ضع علامة ✓ أو ✕", num: "10", type: "tf", text: "عدد خطوات حل المسألة 3", correctBool: false, points: 1, explanation: "خطوات حل المسألة الأربع هي: أفهم، أخطط، أحل، أتحقق." }
+      ]
+    };
+
+    const ATTEMPTS_KEY = `dar_safwa_attempts_${CONFIG.examId}`;
+
+    let currentStudent = "";
+    let answers = {};
+    let secondsLeft = CONFIG.durationMinutes * 60;
+    let timerId = null;
+    let submitted = false;
+    let lastResult = null;
+    let lastBlob = null;
+
+    const norm = (s) => s.trim().replace(/\s+/g, " ").toLowerCase();
+    const fmtTime = (sec) => `${String(Math.floor(Math.max(0, sec) / 60)).padStart(2, "0")}:${String(Math.max(0, sec) % 60).padStart(2, "0")}`;
+
+    function getLocalAttempts() {
+      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || "{}"); } catch { return {}; }
+    }
+    function saveLocalAttempt(res) {
+      const attempts = getLocalAttempts();
+      attempts[norm(res.studentName)] = res;
+      localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
+    }
+
+    function buildWhatsappMessage(res) {
+      return `السلام عليكم أستاذ ${CONFIG.teacherName}\nالمدرسة: ${CONFIG.schoolName}\nالصف: ${CONFIG.gradeName}\nالاختبار: ${CONFIG.examTitle}\nالطالب: ${res.studentName}\nالدرجة: ${res.score} من ${res.totalPoints} (${res.percentage}%)\nالزمن المستغرق: ${fmtTime(res.timeTakenSeconds)}\nوقت التسليم: ${res.submittedAt}`;
+    }
+
+    function openWhatsappNow(res, blob) {
+      const msg = buildWhatsappMessage(res);
+      if (blob) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `نتيجة_${res.studentName}.png`;
+        a.click();
+      }
+      const waUrl = `https://wa.me/${CONFIG.whatsappPhone}?text=${encodeURIComponent(msg)}`;
+      const win = window.open(waUrl, "_blank");
+      if (!win) {
+        window.location.href = waUrl;
+      }
+      document.getElementById("waAutoStatus").textContent = "✓ تم تجهيز النتيجة وفتح الواتساب مباشرة للمعلم.";
+    }
+
+    const maxScoreTotal = CONFIG.questions.reduce((s, q) => s + q.points, 0);
+    document.getElementById("schoolTitle").textContent = `مدرسة ${CONFIG.schoolName} — ${CONFIG.gradeName}`;
+    document.getElementById("examTitle").textContent = CONFIG.examTitle;
+    document.getElementById("examMeta").textContent = `المعلم: ${CONFIG.teacherName} | المدة: ${CONFIG.durationMinutes} دقيقة | الدرجة الكلية: ${maxScoreTotal} (درجة لكل سؤال) | محاولة واحدة فقط`;
+
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = "";
+      CONFIG.questions.forEach((q) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const optionsHtml = q.type === "mcq"
+          ? q.options.map((opt, i) => `<label style="display:block;margin-top:8px;cursor:pointer;"><input type="radio" name="${q.id}" value="${i}"> ${opt}</label>`).join("")
+          : `<div style="display:flex;gap:24px;margin-top:8px;"><label style="cursor:pointer;"><input type="radio" name="${q.id}" value="true"> ( ✓ ) صح</label><label style="cursor:pointer;"><input type="radio" name="${q.id}" value="false"> ( ✕ ) خطأ</label></div>`;
+
+        card.innerHTML = `<div style="font-size:13px;color:#0f766e;margin-bottom:6px;">${q.section} (${q.points} درجة)</div><div><span class="q-num">${q.num}</span><strong>${q.text}</strong></div>${optionsHtml}`;
+        card.querySelectorAll("input").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            answers[q.id] = q.type === "mcq" ? Number(inp.value) : inp.value === "true";
+            document.getElementById("answeredCountLabel").textContent = `${Object.keys(answers).length} / ${CONFIG.questions.length}`;
+            document.getElementById("examError").textContent = "";
+          });
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function renderAnswersReview(savedAnswers) {
+      const box = document.getElementById("answersReviewContainer");
+      box.innerHTML = "";
+      CONFIG.questions.forEach((q) => {
+        const userAns = savedAnswers ? savedAnswers[q.id] : undefined;
+        const isCorrect = q.type === "mcq" ? userAns === q.correctIndex : userAns === q.correctBool;
+        const userText = userAns === undefined
+          ? "لم يُجب"
+          : q.type === "mcq" ? q.options[userAns] : (userAns ? "صح (✓)" : "خطأ (✕)");
+        const correctText = q.type === "mcq" ? q.options[q.correctIndex] : (q.correctBool ? "صح (✓)" : "خطأ (✕)");
+
+        const div = document.createElement("div");
+        div.className = "review-box";
+        div.style.borderRight = `5px solid ${isCorrect ? "#0f766e" : "#b91c1c"}`;
+        div.innerHTML = `
+          <div><span class="q-num">${q.num}</span><strong>${q.text}</strong></div>
+          <p style="margin:8px 0 4px;">إجابتك: <strong>${userText}</strong> — ${isCorrect ? '<span style="color:#0f766e">صحيحة ✓</span>' : '<span style="color:#b91c1c">غير صحيحة ✕</span>'}</p>
+          <p style="margin:4px 0;">الإجابة الصحيحة: <strong>${correctText}</strong></p>
+          <p style="margin:4px 0 0; color:#475569;"><strong>الحل والشرح:</strong> ${q.explanation}</p>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function showResultView(res, savedAnswers, autoSendWhatsapp) {
+      lastResult = res;
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("examSection").classList.add("hidden");
+      document.getElementById("resultSection").classList.remove("hidden");
+      document.getElementById("resultSummary").innerHTML = `اسم الطالب: <strong>${res.studentName}</strong><br>الدرجة: <strong>${res.score}</strong> من <strong>${res.totalPoints}</strong> (${res.percentage}%)<br>تاريخ التسليم: ${res.submittedAt}`;
+
+      renderAnswersReview(savedAnswers);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 900; canvas.height = 520;
+      const ctx = canvas.getContext("2d");
+      ctx.direction = "rtl"; ctx.textAlign = "right";
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, 900, 520);
+      ctx.fillStyle = "#0f766e"; ctx.fillRect(0, 0, 900, 110);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 28px Tahoma, Arial";
+      ctx.fillText(`مدرسة ${CONFIG.schoolName} - ${CONFIG.gradeName}`, 850, 48);
+      ctx.font = "20px Tahoma, Arial";
+      ctx.fillText(CONFIG.examTitle, 850, 84);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 26px Tahoma, Arial";
+      ctx.fillText(`اسم الطالب: ${res.studentName}`, 850, 175);
+      ctx.fillText(`المعلم: ${CONFIG.teacherName}`, 850, 225);
+      ctx.fillStyle = "#0f766e"; ctx.font = "bold 32px Tahoma, Arial";
+      ctx.fillText(`الدرجة: ${res.score} من ${res.totalPoints} (${res.percentage}%)`, 850, 305);
+      ctx.fillStyle = "#475569"; ctx.font = "20px Tahoma, Arial";
+      ctx.fillText(`الزمن المستغرق: ${fmtTime(res.timeTakenSeconds)}`, 850, 365);
+      ctx.fillText(`تاريخ التسليم: ${res.submittedAt}`, 850, 405);
+      canvas.toBlob((blob) => {
+        lastBlob = blob;
+        if (blob) document.getElementById("resultImagePreview").src = URL.createObjectURL(blob);
+        if (autoSendWhatsapp) {
+          openWhatsappNow(res, blob);
+        }
+      }, "image/png");
+    }
+
+    function finishExam(forced) {
+      if (submitted) return;
+      const missing = CONFIG.questions.filter((q) => answers[q.id] === undefined);
+      if (!forced && missing.length > 0) {
+        document.getElementById("examError").textContent = `جميع الأسئلة إجبارية! تبقى ${missing.length} سؤال لم يُجب عليه.`;
+        return;
+      }
+      submitted = true;
+      clearInterval(timerId);
+
+      const totalPoints = CONFIG.questions.reduce((s, q) => s + q.points, 0);
+      const score = CONFIG.questions.reduce((s, q) => {
+        const ok = q.type === "mcq" ? answers[q.id] === q.correctIndex : answers[q.id] === q.correctBool;
+        return s + (ok ? q.points : 0);
+      }, 0);
+      const percentage = totalPoints ? Math.round((score / totalPoints) * 100) : 0;
+
+      const res = {
+        studentName: currentStudent,
+        score,
+        totalPoints,
+        percentage,
+        submittedAt: new Date().toLocaleString("ar-SA"),
+        timeTakenSeconds: Math.max(0, CONFIG.durationMinutes * 60 - secondsLeft),
+        savedAnswers: { ...answers }
+      };
+
+      saveLocalAttempt(res);
+      showResultView(res, answers, true);
+    }
+
+    document.getElementById("startExamBtn").addEventListener("click", () => {
+      const name = document.getElementById("studentNameInput").value.trim();
+      if (!name) {
+        document.getElementById("loginError").textContent = "يرجى إدخال اسم الطالب.";
+        return;
+      }
+      const attempts = getLocalAttempts();
+      if (attempts[norm(name)]) {
+        showResultView(attempts[norm(name)], attempts[norm(name)].savedAnswers, false);
+        return;
+      }
+      currentStudent = name;
+      answers = {};
+      secondsLeft = CONFIG.durationMinutes * 60;
+      submitted = false;
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("activeStudentLabel").textContent = currentStudent;
+      document.getElementById("answeredCountLabel").textContent = `0 / ${CONFIG.questions.length}`;
+      document.getElementById("timerLabel").textContent = fmtTime(secondsLeft);
+      renderQuestions();
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("examSection").classList.remove("hidden");
+
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        secondsLeft -= 1;
+        document.getElementById("timerLabel").textContent = fmtTime(secondsLeft);
+        if (secondsLeft <= 0) finishExam(true);
+      }, 1000);
+    });
+
+    document.getElementById("submitExamBtn").addEventListener("click", () => finishExam(false));
+
+    document.getElementById("sendWhatsappBtn").addEventListener("click", () => {
+      if (!lastResult) return;
+      openWhatsappNow(lastResult, lastBlob);
+    });
+
+    document.getElementById("backToHomeBtn").addEventListener("click", () => {
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("waAutoStatus").textContent = "";
+      document.getElementById("resultSection").classList.add("hidden");
+      document.getElementById("loginSection").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
